@@ -1,0 +1,4 @@
+<Solution>
+  <Project Path="GrpcLibrary.Server/GrpcLibrary.Server.csproj" />
+  <Project Path="GrpcLibrary.WpfClient/GrpcLibrary.WpfClient.csproj" />
+</Solution>

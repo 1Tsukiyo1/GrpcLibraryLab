@@ -1,0 +1,56 @@
+syntax = "proto3";
+
+package library;
+
+option csharp_namespace = "GrpcLibrary.Protos";
+
+// Сервис каталога библиотеки.
+service LibraryService {
+  // Унарный вызов: получить книгу по идентификатору.
+  rpc GetBook (GetBookRequest) returns (Book);
+
+  // Поток сервера: отдать книги каталога по одной с фильтрацией.
+  rpc ListBooks (ListBooksRequest) returns (stream Book);
+
+  // Поток клиента: принять пакет книг и вернуть сводку импорта.
+  rpc ImportBooks (stream Book) returns (ImportResult);
+
+  // Двунаправленный поток: клиент шлёт запросы, сервер отвечает на каждый.
+  rpc SearchBooks (stream SearchRequest) returns (stream SearchResponse);
+
+  // Унарный вызов: добавить книгу с валидацией.
+  rpc AddBook (Book) returns (Book);
+}
+
+message GetBookRequest {
+  int32 id = 1;
+}
+
+message Book {
+  int32 id = 1;
+  string title = 2;
+  string author = 3;
+  int32 year = 4;
+  string isbn = 5;
+}
+
+message ListBooksRequest {
+  string author_contains = 1;   // пустая строка — не фильтровать по автору
+  int32 year_from = 2;          // 0 — нижняя граница не задана
+  int32 year_to = 3;            // 0 — верхняя граница не задана
+}
+
+message ImportResult {
+  int32 added = 1;
+  int32 skipped = 2;
+  repeated int32 added_ids = 3;
+}
+
+message SearchRequest {
+  string query = 1;
+}
+
+message SearchResponse {
+  string query = 1;
+  repeated Book books = 2;
+}
